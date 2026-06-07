@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>Интерактив: Закрепление 5 принципов</title>
+  <style>
+    :root {
+      --reb-pink: #ED3269;
+      --reb-pink-hover: #D12558;
+      --reb-dark: #1E1E1E;
+      --reb-text: #333333;
+      --reb-bg: #FFFFFF;
+      --reb-gray: #F7F8FA;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--reb-bg);
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 20px;
+    }
+
+    .main-card {
+      max-width: 900px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 36px;
+      padding: 40px 45px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+      position: relative;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+
+    .logo-top {
+      position: absolute;
+      top: 35px;
+      right: 40px;
+      width: 150px;
+      height: auto;
+      pointer-events: none;
+    }
+
+    /* Прогресс-бар */
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: #EAECEF;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--reb-pink);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--reb-dark);
+      margin-bottom: 15px;
+      padding-right: 150px; /* Чтобы не наезжало на лого */
+    }
+
+    .slide {
+      display: none;
+      flex-grow: 1;
+      animation: fadeIn 0.4s ease;
+      flex-direction: column;
+    }
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Карточки промтов */
+    .prompt-box {
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+    }
+
+    .bad-prompt {
+      background: #FFF1F2;
+      border: 2px solid #FAD1DE;
+    }
+    
+    .good-prompt {
+      background: #F0FDF4;
+      border: 2px solid #BBF7D0;
+      display: none; /* Скрыто до правильного ответа */
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .good-prompt.revealed {
+      display: flex;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .prompt-content {
+      flex: 1;
+    }
+
+    .prompt-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .bad-prompt .prompt-label { color: #E11D48; }
+    .good-prompt .prompt-label { color: #16A34A; }
+
+    .prompt-text {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--reb-dark);
+      font-style: italic;
+    }
+
+    .character-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* Вопросы */
+    .questions-box {
+      background: var(--reb-gray);
+      border-radius: 20px;
+      padding: 20px 25px;
+      margin-bottom: 20px;
+      border-left: 5px solid #FFB82E;
+    }
+    .questions-box h3 {
+      font-size: 1.1rem;
+      color: var(--reb-dark);
+      margin-bottom: 10px;
+    }
+    .questions-box ul {
+      list-style: none;
+      margin-bottom: 15px;
+    }
+    .questions-box li {
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+      color: #444;
+      display: flex;
+      gap: 10px;
+    }
+    .questions-box li::before {
+      content: "💬";
+    }
+
+    /* Интерактивные варианты ответов */
+    .options-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--reb-dark);
+      margin-bottom: 12px;
+      margin-top: 10px;
+    }
+
+    .options-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      flex: 1 1 calc(50% - 12px);
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2px solid #D1D5DB;
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--reb-dark);
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--reb-pink);
+      background: #FFF1F2;
+      color: var(--reb-pink);
+    }
+
+    .option-btn.correct {
+      background: #F0FDF4 !important;
+      border-color: #22C55E !important;
+      color: #166534 !important;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+    }
+
+    .option-btn.wrong {
+      background: #FFF1F2 !important;
+      border-color: #E11D48 !important;
+      color: #9F1239 !important;
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .option-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(3px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+      40%, 60% { transform: translate3d(5px, 0, 0); }
+    }
+
+    /* Принцип */
+    .principle-tag {
+      background: var(--reb-pink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 15px;
+      display: inline-block;
+      box-shadow: 0 4px 10px rgba(237, 50, 105, 0.3);
+    }
+
+    /* Кнопки управления */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 20px;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 16px 28px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: var(--reb-pink);
+      color: white;
+      box-shadow: 0 6px 0 var(--reb-pink-hover);
+    }
+    .btn-primary:hover {
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 var(--reb-pink-hover);
+    }
+    .btn-primary:active {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--reb-pink-hover);
+    }
+
+    .btn-secondary {
+      background: var(--reb-gray);
+      color: var(--reb-text);
+      border: 2px solid #D1D5DB;
+    }
+    .btn-secondary:hover {
+      background: #EAECEF;
+    }
+
+    .btn-reveal {
+      background: #FFB82E;
+      color: #1E1A0A;
+      width: 100%;
+      justify-content: center;
+      box-shadow: 0 6px 0 #D6901A;
+      margin-bottom: 20px;
+    }
+    .btn-reveal:active {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 #D6901A;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Бонусные стили */
+    .bonus-badge {
+      background: #8B5CF6;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 1rem;
+      vertical-align: middle;
+      margin-left: 10px;
+    }
+    
+    .textarea-bonus {
+      width: 100%;
+      border: 2px solid #D1D5DB;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+      margin-bottom: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .textarea-bonus:focus {
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+    }
+
+    .give-up-link {
+      background: none;
+      border: none;
+      color: #8B5CF6;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      display: inline-block;
+    }
+    .give-up-link:hover {
+      color: #6D28D9;
+    }
+
+    @media (max-width: 768px) {
+      .main-card { padding: 30px 20px; }
+      h1 { font-size: 1.8rem; padding-right: 0; }
+      .logo-top { width: 100px; top: 20px; right: 20px; }
+      .prompt-box { flex-direction: column; text-align: center; }
+      .good-prompt { align-items: center; }
+      .controls { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+      .option-btn { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-card">
+  <img src="logo.svg" alt="Rebotica logo" class="logo-top">
+  
+  <div class="progress-container" id="progressContainer">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div id="slidesContainer">
+    <!-- Слайды будут сгенерированы через JS -->
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-secondary hidden" id="prevBtn">⬅ Назад</button>
+    <button class="btn btn-primary" id="nextBtn">Начать ➡</button>
+  </div>
+</div>
+
+<script>
+  // Простая проверка промта для комикса (бонусное задание)
+  function evaluateComicPrompt(text) {
+    const lower = text.toLowerCase();
+    const details = [
+      { name: 'Чёткость', score: 0, comment: '' },
+      { name: 'Контекст', score: 0, comment: '' },
+      { name: 'Примеры', score: 0, comment: '' },
+      { name: 'Ограничения', score: 0, comment: '' },
+      { name: 'Формат ответа', score: 0, comment: '' }
+    ];
+
+    if (['комикс', 'истори', 'рассказ', 'сценари', 'сказк'].some(w => lower.includes(w))) {
+      details[0].score = 1; details[0].comment = '✅ Чёткость: понятно, что создаем комикс.';
+    } else {
+      details[0].comment = '❌ Чёткость: напиши главное слово (например, "комикс").';
+    }
+
+    if (['реб', 'друзь', 'вирус', 'реботик', 'спас', 'геро'].some(w => lower.includes(w))) {
+      details[1].score = 1; details[1].comment = '✅ Контекст: классный сюжет про Реба!';
+    } else {
+      details[1].comment = '❌ Контекст: добавь героев или про что история (Реб, вирус, друзья).';
+    }
+
+    if (['стиль', 'как', 'ярк', 'смешн', 'юмор', 'мульт', 'аниме', 'детск', 'крут', 'весел'].some(w => lower.includes(w))) {
+      details[2].score = 1; details[2].comment = '✅ Примеры: стиль указан круто!';
+    } else {
+      details[2].comment = '❌ Примеры: добавь стиль (например, "смешной", "яркий" или "мультяшный").';
+    }
+
+    if (['сцен', 'кадр', 'страниц', 'коротк', 'детей', 'лет', 'конец', 'финал'].some(w => lower.includes(w))) {
+      details[3].score = 1; details[3].comment = '✅ Ограничения: рамки заданы.';
+    } else {
+      details[3].comment = '❌ Ограничения: укажи длину (сколько сцен/страниц?) или для кого этот комикс.';
+    }
+
+    if (['диалог', 'текст', 'описани', 'картинк', 'список', 'реплик', 'вид'].some(w => lower.includes(w))) {
+      details[4].score = 1; details[4].comment = '✅ Формат: понятно, в каком виде выдать ответ.';
+    } else {
+      details[4].comment = '❌ Формат: напиши, как ИИ должен ответить (например, "в виде диалогов" или "описание сцен").';
+    }
+
+    const totalScore = details.reduce((s, d) => s + d.score, 0);
+    return { percent: (totalScore / 5) * 100, details };
+  }
+
+  const slidesData = [
+    {
+      type: "intro",
+      title: "Пять принципов изучены, ты молодец! 🎉",
+      content: `
+        <p style="font-size: 1.2rem; line-height: 1.6; color: #444; margin-bottom: 20px;">
+          Предлагаю сейчас закрепить эти знания на практике. Сейчас я буду показывать тебе слайды. На каждом будет написан <b>неверный промт</b>.
+        </p>
+        <p style="font-size: 1.2rem; line-height: 1.6; color: #444;">
+          Твоя задача: прочитать его, подумать, <b>какого принципа не хватает</b>, выбрать правильный вариант и предложить, как его исправить! Готов?
+        </p>
+        <div style="text-align: center; margin-top: 30px;">
+          <img src="neiro.png" style="width: 150px; animation: popIn 1s infinite alternate ease-in-out;">
+        </div>
+      `
+    },
+    {
+      type: "quiz",
+      title: "Задание 1 из 5",
+      badPrompt: "Нарисуй животное.",
+      questions: ["Что здесь не так?", "Почему ты так думаешь?"],
+      optionsTitle: "Какой принцип нарушен:",
+      options: ["Ограничения", "Формат ответа", "Чёткость", "Контекст"],
+      correctOption: "Чёткость",
+      goodPrompt: "Нарисуй яркого попугая с красными и синими перьями, сидящего на ветке дерева.",
+      principle: "Чёткость"
+    },
+    {
+      type: "quiz",
+      title: "Задание 2 из 5",
+      badPrompt: "Расскажи о путешествии.",
+      questions: ["Что здесь не так?", "Почему ты так думаешь?"],
+      optionsTitle: "Какой принцип нарушен:",
+      options: ["Чёткость", "Контекст", "Ограничения", "Примеры"],
+      correctOption: "Контекст",
+      goodPrompt: "Опиши недельное путешествие по Японии для семьи с подростками, включая посещение Токио, Киото и Осаки, с акцентом на культурные достопримечательности и местную кухню.",
+      principle: "Контекст"
+    },
+    {
+      type: "quiz",
+      title: "Задание 3 из 5",
+      badPrompt: "Напиши о фруктах.",
+      questions: ["Что здесь не так?", "Почему ты так думаешь?"],
+      optionsTitle: "Какой принцип нарушен:",
+      options: ["Формат ответа", "Контекст", "Примеры", "Чёткость"],
+      correctOption: "Примеры",
+      goodPrompt: "Напиши список из пяти экзотических фруктов, включая манго, киви и драконий фрукт, с кратким описанием вкуса и происхождения каждого.",
+      principle: "Примеры"
+    },
+    {
+      type: "quiz",
+      title: "Задание 4 из 5",
+      badPrompt: "Напиши рассказ.",
+      questions: ["Какой промт, по твоему мнению, лучше?", "Почему ты так думаешь?"],
+      optionsTitle: "Какой принцип здесь нужно применить:",
+      options: ["Ограничения", "Чёткость", "Формат ответа", "Примеры"],
+      correctOption: "Ограничения",
+      goodPrompt: "Напиши короткий рассказ о приключениях в джунглях, не превышающий 500 слов, с участием трех главных героев и счастливым концом.",
+      principle: "Ограничения"
+    },
+    {
+      type: "quiz",
+      title: "Задание 5 из 5",
+      badPrompt: "Расскажи о планете Земля.",
+      questions: ["Что здесь не так?", "Почему ты так думаешь?"],
+      optionsTitle: "Какой принцип нарушен:",
+      options: ["Контекст", "Формат ответа", "Чёткость", "Примеры"],
+      correctOption: "Формат ответа",
+      goodPrompt: "Напиши краткое описание планеты Земля в формате списка, включающего основные географические характеристики, население и климатические зоны.",
+      principle: "Формат ответа"
+    },
+    {
+      type: "bonus_intro",
+      title: "Бонусное задание: Промт-детектив 🕵️‍♂️",
+      content: `
+        <p style="font-size: 1.2rem; line-height: 1.6; color: #444; margin-bottom: 20px;">
+          Отличная работа с базовыми принципами! Теперь время для продвинутого уровня. 
+        </p>
+        <p style="font-size: 1.2rem; line-height: 1.6; color: #444;">
+          Сейчас мы проведем расследование, найдем несколько ошибок сразу, а потом ты сам напишешь идеальный промт с нуля!
+        </p>
+      `
+    },
+    {
+      type: "quiz",
+      title: "Этап 1. Расследование <span class='bonus-badge'>Бонус</span>",
+      badPrompt: "Сделай крутое видео.",
+      questions: ["Что в этом промте не так?", "Как бы ты переформулировал этот промт?"],
+      optionsTitle: "Каких принципов здесь не хватает? Выбери точный вариант:",
+      options: ["Только Чёткость", "Контекст, Ограничения, Формат", "Ограничения и Чёткость", "Примеры и Формат"],
+      correctOption: "Контекст, Ограничения, Формат",
+      goodPrompt: "Сделай короткое (до 30 секунд) видео для подростков о правилах безопасности в интернете в формате клипа с текстом и музыкой.",
+      principle: "Контекст, Ограничения, Формат"
+    },
+    {
+      type: "create",
+      title: "Этап 2. Создай промт сам <span class='bonus-badge'>Бонус</span>",
+      objective: "Представь, что ты хочешь, чтобы Нейро помог тебе написать комикс про Реба и его друзей. Напиши такой промт, чтобы результат тебя точно устроил.",
+      questions: ["Что ты укажешь в промте?", "Какие принципы применишь?", "Напиши готовый промт ниже:"],
+      goodPrompt: "Создай короткий комикс из 6 сцен для детей 9–11 лет про Реба, который с друзьями спасает Реботику от вируса. Используй яркий стиль, добавь юмор и счастливый финал. Комикс — в виде диалогов и описания сцен.",
+      principle: "Творческое закрепление"
+    },
+    {
+      type: "final",
+      title: "Потрясающая работа! 🌟",
+      content: `
+        <div style="text-align: center; margin-top: 20px;">
+          <img src="neiro.png" style="width: 180px; margin-bottom: 20px;">
+          <p style="font-size: 1.3rem; line-height: 1.6; color: #444;">
+            Теперь ты настоящий профи в общении с нейросетями. <br>Нейро гордится тобой!
+          </p>
+        </div>
+      `
+    }
+  ];
+
+  let currentIndex = 0;
+  const container = document.getElementById('slidesContainer');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressBar = document.getElementById('progressBar');
+  const progressContainer = document.getElementById('progressContainer');
+
+  function renderSlides() {
+    container.innerHTML = '';
+    slidesData.forEach((slide, index) => {
+      const slideDiv = document.createElement('div');
+      slideDiv.className = `slide ${index === 0 ? 'active' : ''}`;
+      slideDiv.id = `slide-${index}`;
+
+      let html = `<h1>${slide.title}</h1>`;
+
+      if (slide.type === 'intro' || slide.type === 'bonus_intro' || slide.type === 'final') {
+        html += slide.content;
+      } 
+      else if (slide.type === 'quiz') {
+        let optionsHtml = '';
+        if (slide.options) {
+          optionsHtml = `<div class="options-title">${slide.optionsTitle || 'Выберите недостающий принцип:'}</div><div class="options-container">`;
+          slide.options.forEach(opt => {
+            const isCorrect = (opt === slide.correctOption);
+            optionsHtml += `<button class="option-btn" onclick="checkAnswer(this, ${index}, ${isCorrect})">${opt}</button>`;
+          });
+          optionsHtml += `</div>`;
+        }
+
+        html += `
+          <div class="prompt-box bad-prompt">
+            <img src="reb.png" class="character-img" alt="Грустный Реб">
+            <div class="prompt-content">
+              <div class="prompt-label">Неверный промт (Промт А)</div>
+              <div class="prompt-text">«${slide.badPrompt}»</div>
+            </div>
+          </div>
+          
+          <div class="questions-box">
+            <ul>
+              ${slide.questions.map(q => `<li>${q}</li>`).join('')}
+            </ul>
+            ${optionsHtml}
+          </div>
+
+          <div class="prompt-box good-prompt" id="answer-${index}">
+            <div style="display: flex; gap: 20px; align-items: center; width: 100%;">
+              <img src="neiro.png" class="character-img" alt="Радостный Нейро">
+              <div class="prompt-content">
+                <div class="prompt-label">Верный промт (Промт Б)</div>
+                <div class="prompt-text">«${slide.goodPrompt}»</div>
+                <div class="principle-tag">Ответ: принцип ${slide.principle}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'create') {
+        html += `
+          <div class="questions-box" style="border-left-color: #8B5CF6;">
+            <p style="font-size: 1.15rem; margin-bottom: 15px; font-weight: 600;">🎯 Цель: ${slide.objective}</p>
+            <ul>
+              ${slide.questions.map(q => `<li>${q}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <textarea class="textarea-bonus" id="bonusPrompt-${index}" placeholder="Напиши свой идеальный промт здесь..."></textarea>
+
+          <button class="btn btn-reveal" id="checkBonusBtn-${index}" style="background: #8B5CF6; box-shadow: 0 6px 0 #6D28D9; color: white;" onclick="checkBonusPrompt(${index})">🔍 Проверить мой промт</button>
+          
+          <div id="bonusFeedback-${index}" style="display: none; width: 100%; margin-bottom: 20px;"></div>
+
+          <div class="prompt-box good-prompt" id="answer-${index}">
+            <div style="display: flex; gap: 20px; align-items: center; width: 100%;">
+              <img src="neiro.png" class="character-img" alt="Радостный Нейро">
+              <div class="prompt-content">
+                <div class="prompt-label">Пример идеального промта</div>
+                <div class="prompt-text">«${slide.goodPrompt}»</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      slideDiv.innerHTML = html;
+      container.appendChild(slideDiv);
+    });
+  }
+
+  window.checkAnswer = function(btnElement, index, isCorrect) {
+    if (isCorrect) {
+      btnElement.classList.add('correct');
+      const allButtons = btnElement.parentElement.querySelectorAll('.option-btn');
+      allButtons.forEach(btn => btn.disabled = true);
+      revealAnswer(index);
+    } else {
+      btnElement.classList.add('wrong');
+      setTimeout(() => {
+        btnElement.classList.remove('wrong');
+      }, 500);
+    }
+  };
+
+  // Функция проверки промта ученика
+  window.checkBonusPrompt = function(index) {
+    const textarea = document.getElementById(`bonusPrompt-${index}`);
+    const text = textarea.value.trim();
+    const feedbackDiv = document.getElementById(`bonusFeedback-${index}`);
+    const checkBtn = document.getElementById(`checkBonusBtn-${index}`);
+
+    if (!text) {
+      feedbackDiv.style.display = 'block';
+      feedbackDiv.innerHTML = `
+        <div class="prompt-box bad-prompt" style="padding: 15px; margin-bottom: 0;">
+          <div class="prompt-text" style="font-size: 1.1rem; color: #9F1239;">Напиши промт, чтобы Нейро мог его проверить!</div>
+        </div>`;
+      return;
+    }
+
+    const { percent, details } = evaluateComicPrompt(text);
+    feedbackDiv.style.display = 'block';
+
+    if (percent >= 80) { // Если выполнено 4 из 5 принципов - это уже успех!
+      feedbackDiv.innerHTML = `
+        <div class="prompt-box good-prompt revealed" style="padding: 15px; background: #F0FDF4; border-color: #22C55E; margin-bottom: 0;">
+          <div class="prompt-text" style="font-size: 1.1rem; color: #166534;">🌟 Отлично! Твой промт супер-понятный. Нейро в восторге!</div>
+        </div>`;
+      checkBtn.classList.add('hidden'); // Прячем кнопку проверки
+      revealAnswer(index); // Открываем идеальный промт
+    } else {
+      // Иначе формируем список того, что нужно доработать
+      const missing = details.filter(d => d.score === 0).map(d => `<li>${d.comment}</li>`).join('');
+      feedbackDiv.innerHTML = `
+        <div class="questions-box" style="border-left-color: #E11D48; background: #FFF1F2; margin-bottom: 0;">
+          <h3 style="color: #9F1239;">🛠️ Давай немного доработаем:</h3>
+          <ul style="color: #9F1239; margin-bottom: 10px; font-size: 1rem;">
+            ${missing}
+          </ul>
+          <button class="give-up-link" onclick="revealAnswer(${index}); document.getElementById('checkBonusBtn-${index}').classList.add('hidden');">Сдаюсь, покажите идеальный пример</button>
+        </div>`;
+    }
+  };
+
+  window.revealAnswer = function(index) {
+    const answerBox = document.getElementById(`answer-${index}`);
+    answerBox.classList.add('revealed');
+    
+    // Скрываем кнопку проверки, если она есть
+    const checkBtn = document.getElementById(`checkBonusBtn-${index}`);
+    if (checkBtn) {
+      checkBtn.classList.add('hidden');
+    }
+    
+    updateUI();
+  };
+
+  function updateUI() {
+    document.querySelectorAll('.slide').forEach((el, i) => {
+      el.classList.toggle('active', i === currentIndex);
+    });
+
+    prevBtn.classList.toggle('hidden', currentIndex === 0);
+    
+    if (currentIndex === slidesData.length - 1) {
+      nextBtn.classList.add('hidden');
+      progressContainer.classList.add('hidden');
+    } else {
+      progressContainer.classList.remove('hidden');
+      
+      const currentSlide = slidesData[currentIndex];
+      if ((currentSlide.type === 'quiz' || currentSlide.type === 'create') && !document.getElementById(`answer-${currentIndex}`).classList.contains('revealed')) {
+        nextBtn.classList.add('hidden');
+      } else {
+        nextBtn.innerHTML = 'Дальше ➡';
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    if (currentIndex === 0) {
+      nextBtn.innerHTML = 'Начать практику ➡';
+      nextBtn.classList.remove('hidden'); 
+    }
+
+    const progress = (currentIndex / (slidesData.length - 1)) * 100;
+    progressBar.style.width = `${progress}%`;
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < slidesData.length - 1) {
+      currentIndex++;
+      updateUI();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      updateUI();
+    }
+  });
+
+  renderSlides();
+  updateUI();
+</script>
+</body>
+</html>
